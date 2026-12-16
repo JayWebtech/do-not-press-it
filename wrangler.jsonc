@@ -1,0 +1,22 @@
+{
+  // Cloudflare Worker config. Production values live here; local overrides live in .dev.vars.
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "dont-press-it",
+  "main": "src/worker/index.ts",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    // The Worker handles these paths itself; everything else is a static file.
+    "run_worker_first": ["/", "/index.html", "/api/*", "/ws"]
+  },
+  "durable_objects": {
+    "bindings": [{ "name": "WORLD", "class_name": "World" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["World"] }],
+  "vars": {
+    // Never change ENV here. Test mode needs ENV=dev, which only .dev.vars sets, and only on localhost.
+    "ENV": "production"
+  }
+  // Secrets (set with `npx wrangler secret put NAME`): SECRET
+}

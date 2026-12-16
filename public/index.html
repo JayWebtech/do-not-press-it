@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Don't Press It</title>
+    <meta name="description" content="One button for the whole world. Anyone can press it. How long can humanity resist?" />
+    <meta name="theme-color" content="#0c0a10" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Don't Press It" />
+    <meta property="og:title" content="Don't Press It" />
+    <meta property="og:description" content="One button for the whole world. Anyone can press it. How long can humanity resist?" />
+    <meta property="og:url" content="/" data-absolute />
+    <meta property="og:image" content="/og.png" data-absolute />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="A big red button and a timer: Humanity has resisted for 00:04:12" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Don't Press It" />
+    <meta name="twitter:description" content="One button for the whole world. How long can humanity resist?" />
+    <meta name="twitter:image" content="/og.png" data-absolute />
+
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/style.css" />
+    <script type="module" src="/app.js"></script>
+  </head>
+  <body>
+    <main class="stage" id="stage">
+      <header class="top">
+        <p class="online"><span class="dot" aria-hidden="true"></span><span id="online">Connecting…</span></p>
+        <button id="sound" class="chip" type="button" aria-pressed="false">
+          <span aria-hidden="true" id="soundIcon">🔇</span> <span id="soundLabel">Sound off</span>
+        </button>
+      </header>
+
+      <section class="clock" aria-labelledby="clockLabel">
+        <p class="label" id="clockLabel">Humanity has resisted for</p>
+        <p class="timer" id="timer" role="timer" aria-live="off">--:--:--</p>
+      </section>
+
+      <section class="press">
+        <p class="tease" id="tease" aria-live="polite"></p>
+        <div class="button-wrap" id="wrap">
+          <svg class="ring" viewBox="0 0 100 100" aria-hidden="true">
+            <circle class="ring-track" cx="50" cy="50" r="47" />
+            <circle class="ring-fill" id="ringFill" cx="50" cy="50" r="47" pathLength="100" />
+          </svg>
+          <button id="big" class="big" type="button" aria-describedby="hint">
+            <span class="sr-only">The button</span>
+            <svg class="crack" viewBox="0 0 100 100" aria-hidden="true">
+              <path d="M50 8 L46 30 L56 38 L44 52 L58 64 L48 92 M46 30 L30 34 M56 38 L74 30 M44 52 L24 60 M58 64 L80 70" />
+            </svg>
+          </button>
+        </div>
+        <p class="hint" id="hint">Hold for 3 seconds to press. Please don't.</p>
+      </section>
+
+      <section class="records">
+        <p><span class="rec-label">Today's record</span> <strong id="todayRec">–</strong></p>
+        <p><span class="rec-label">All-time record</span> <strong id="allRec">–</strong></p>
+      </section>
+
+      <p class="culprit" id="culprit">Nobody has pressed it yet.</p>
+      <p class="scroll-cue"><a href="#wall">Wall of Shame ↓</a></p>
+    </main>
+
+    <section class="wall" id="wall" aria-labelledby="wallTitle">
+      <h2 id="wallTitle">Wall of Shame</h2>
+      <div class="villain" id="villain" hidden></div>
+      <div class="wall-grid">
+        <div class="panel">
+          <div class="tabs" role="tablist" aria-label="Ranking period">
+            <button role="tab" id="tabToday" aria-selected="true" aria-controls="ranking">Today</button>
+            <button role="tab" id="tabAll" aria-selected="false" aria-controls="ranking">All time</button>
+          </div>
+          <ol class="ranking" id="ranking" role="tabpanel"></ol>
+        </div>
+        <div class="panel">
+          <h3>Latest presses</h3>
+          <ol class="feed" id="feed"></ol>
+        </div>
+      </div>
+      <p class="footer">One press per person per UTC day. A new round starts every midnight UTC.</p>
+    </section>
+
+    <button id="brag" class="brag chip" type="button" hidden></button>
+
+    <dialog id="share" class="share" aria-labelledby="shareTitle">
+      <h2 id="shareTitle">Tell the world</h2>
+      <canvas id="card" width="1200" height="675" role="img" aria-label="Share card"></canvas>
+      <p id="shareText" class="share-text"></p>
+      <div class="share-actions">
+        <a id="postX" class="btn" target="_blank" rel="noopener">Post on X</a>
+        <button id="download" class="btn ghost" type="button">Download image</button>
+        <button id="closeShare" class="btn ghost" type="button">Close</button>
+      </div>
+    </dialog>
+
+    <div id="dim" class="dim" aria-hidden="true"></div>
+    <div id="flash" class="flash" aria-hidden="true"></div>
+    <div id="banner" class="banner" role="alert"></div>
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <div id="dev" class="dev" hidden></div>
+  </body>
+</html>
