@@ -52,7 +52,9 @@ export type FailReason =
   | "new_round"
   | "already_pressed"
   | "rate_limited"
-  | "no_hold";
+  | "no_hold"
+  /** Browser-only: the request failed (network or server error). */
+  | "error";
 
 export type HoldStartResult = { ok: true; holdId: string } | { ok: false; reason: FailReason };
 

@@ -217,6 +217,8 @@ export class World extends DurableObject<Env> {
     }
     if (short > 0) await new Promise((r) => setTimeout(r, short));
     const alreadyPressed = await this.pressedToday(input.pressCookie);
+    // Sign before changing anything, so a missing SECRET can never record a press without its cookie.
+    const cookie = await sign(this.env.SECRET, PRESS_COOKIE, dayOf(this.now()));
 
     // From here on there is no `await`, so no other request can run in between: the first finisher wins.
     if (this.rollover()) this.queueBroadcast();
@@ -231,13 +233,12 @@ export class World extends DurableObject<Env> {
     }
     if (this.ipPresses(hold.ip_hash) >= IP_DAILY_PRESS_CAP) return { ok: false, reason: "rate_limited" };
 
-    const press = this.recordPress(hold.country);
+    const press = this.recordPress(hold.country); // same day as the cookie: a rollover changed seq above
     this.sql.exec(
       `INSERT INTO ip_daily (ip_hash, presses) VALUES (?, 1)
        ON CONFLICT(ip_hash) DO UPDATE SET presses = presses + 1`,
       hold.ip_hash,
     );
-    const cookie = await sign(this.env.SECRET, PRESS_COOKIE, press.day);
     return { ok: true, press: press.info, cookie };
   }
 

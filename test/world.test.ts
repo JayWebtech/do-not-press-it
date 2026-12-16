@@ -3,6 +3,7 @@ import { exports } from "cloudflare:workers";
 import { describe, expect, it } from "vitest";
 import { dayStartMs } from "../src/shared/protocol";
 import { devModeAllowed } from "../src/worker/index";
+import type { Env } from "../src/worker/env";
 import { IP_DAILY_PRESS_CAP, World } from "../src/worker/world";
 
 const DAY = "2026-12-16";
@@ -106,6 +107,18 @@ describe("repeat presses", () => {
       }
       expect(await world.holdStart(visitor("100.64.0.1"))).toEqual({ ok: false, reason: "rate_limited" });
       expect((await world.holdStart(visitor("100.64.0.2"))).ok).toBe(true);
+    });
+  });
+});
+
+describe("missing SECRET", () => {
+  it("refuses the press without recording it, so nobody gets a free uncounted press", async () => {
+    await withWorld(async (world, clock) => {
+      const id = await startOk(world, "1.1.1.1");
+      (world as unknown as { env: Env }).env = { ...env, SECRET: "" };
+      clock.t += 3_000;
+      await expect(world.holdEnd({ holdId: id, pressCookie: null })).rejects.toThrow("SECRET is not set");
+      expect((await world.state()).feed).toHaveLength(0);
     });
   });
 });

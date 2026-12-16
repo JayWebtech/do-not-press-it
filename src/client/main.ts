@@ -53,6 +53,7 @@ const FAIL_TEXT: Record<FailReason, string> = {
   already_pressed: "You already pressed it today. Come back after midnight UTC.",
   rate_limited: "Too many hands on this button from your network. Try again in a minute.",
   no_hold: "That press timed out. Try again (or better, don't).",
+  error: "Something broke on our side. Your press wasn't counted.",
 };
 
 function fail(reason: FailReason): void {
@@ -135,7 +136,7 @@ function beginHold(): void {
   if (isCracked()) return toast(FAIL_TEXT.already_pressed);
   const h: Hold = {
     t0: performance.now(),
-    start: post<HoldStartResult>("/api/hold/start").catch(() => ({ ok: false, reason: "no_hold" }) as const),
+    start: post<HoldStartResult>("/api/hold/start").catch(() => ({ ok: false, reason: "error" }) as const),
     finished: false,
   };
   hold = h;
@@ -168,7 +169,7 @@ async function finishHold(h: Hold): Promise<void> {
   try {
     r = await post<HoldEndResult>("/api/hold/end", { holdId: s.holdId });
   } catch {
-    r = { ok: false, reason: "no_hold" };
+    r = { ok: false, reason: "error" };
   }
   endHoldVisual();
   if (!r.ok) return fail(r.reason);
